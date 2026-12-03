@@ -41,6 +41,14 @@ ALGORITHMS_REQUIRING_N_CLUSTERS: tuple[ClusteringAlgorithm, ...] = (
     "spectral",
 )
 
+# Stochastic algorithms: their strategies take a seed, and rerunning them with another seed can change
+# their clusters. The other algorithms are deterministic and get no seed.
+STOCHASTIC_ALGORITHMS: tuple[ClusteringAlgorithm, ...] = (
+    "kmeans",
+    "leiden",
+    "spectral",
+)
+
 
 def get_clustering_strategy(name: ClusteringAlgorithm) -> ClusteringFunc:
     if name not in STRATEGY_REGISTRY:

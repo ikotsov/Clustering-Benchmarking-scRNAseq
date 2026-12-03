@@ -16,6 +16,7 @@ from src.preprocessing.gene_annotation import load_gene_annotation
 from src.preprocessing.pipeline import run_filtering_pipeline
 from src.clustering.registry import (
     ALGORITHMS_REQUIRING_N_CLUSTERS,
+    STOCHASTIC_ALGORITHMS,
     ClusteringAlgorithm,
     get_clustering_strategy,
 )
@@ -174,6 +175,7 @@ def run_experiment(
     norm_method: NormMethod = "pearson",
     with_pca: bool = True,
     tuning_metric: ObjectiveMetric | None = None,
+    seed: int = SEED,
 ):
     """
     Orchestrates the clustering flow: Load preprocessed data -> Cluster -> Evaluate -> Save.
@@ -204,6 +206,8 @@ def run_experiment(
         Normalization method ("pearson" or "log_cpm")
     tuning_metric : ObjectiveMetric or None
         Metric params_path was tuned on (e.g. "silhouette"); None, like params_path, for the defaults
+    seed : int, default=SEED
+        Seed of the stochastic algorithms (kmeans, spectral, leiden); the deterministic ones ignore it
     """
     if (params_path is None) != (tuning_metric is None):
         raise ValueError("params_path and tuning_metric must be given together")
@@ -231,6 +235,8 @@ def run_experiment(
     n_clusters = parse_n_clusters(config)
     if algo_name in ALGORITHMS_REQUIRING_N_CLUSTERS and n_clusters is not None:
         cluster_kwargs["n_clusters"] = n_clusters
+    if algo_name in STOCHASTIC_ALGORITHMS:
+        cluster_kwargs["seed"] = seed
 
     with measure_resources() as clustering_resources:
         labels = cluster_func(target_data, **cluster_kwargs)

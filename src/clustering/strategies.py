@@ -6,7 +6,7 @@ from sklearn.cluster import AgglomerativeClustering, Birch, KMeans, OPTICS, Spec
 from src.constants import SEED
 
 
-def kmeans_strategy(data: pd.DataFrame, **kwargs) -> pd.Series:
+def kmeans_strategy(data: pd.DataFrame, *, seed: int = SEED, **kwargs) -> pd.Series:
     '''
     Clustering strategy using K-Means algorithm.
     https://scikit-learn.org/stable/modules/generated/sklearn.cluster.KMeans.html 
@@ -15,11 +15,11 @@ def kmeans_strategy(data: pd.DataFrame, **kwargs) -> pd.Series:
     This technique speeds up convergence.
     '''
     n_clusters = kwargs.get("n_clusters", 5)
-    model = KMeans(n_clusters=n_clusters, random_state=SEED)
+    model = KMeans(n_clusters=n_clusters, random_state=seed)
     return pd.Series(model.fit_predict(data), index=data.index)
 
 
-def spectral_strategy(data: pd.DataFrame, **kwargs) -> pd.Series:
+def spectral_strategy(data: pd.DataFrame, *, seed: int = SEED, **kwargs) -> pd.Series:
     '''
     Clustering strategy using Spectral Clustering algorithm.
     https://scikit-learn.org/stable/modules/generated/sklearn.cluster.SpectralClustering.html 
@@ -28,7 +28,7 @@ def spectral_strategy(data: pd.DataFrame, **kwargs) -> pd.Series:
     model = SpectralClustering(
         n_clusters=n_clusters,
         affinity='nearest_neighbors',
-        random_state=SEED,
+        random_state=seed,
     )
     return pd.Series(model.fit_predict(data), index=data.index)
 
@@ -93,7 +93,7 @@ def hdbscan_strategy(data: pd.DataFrame, **kwargs) -> pd.Series:
     return pd.Series(model.fit_predict(data), index=data.index)
 
 
-def leiden_strategy(data: pd.DataFrame, **kwargs) -> pd.Series:
+def leiden_strategy(data: pd.DataFrame, *, seed: int = SEED, **kwargs) -> pd.Series:
     '''
     Clustering strategy using Scanpy Leiden algorithm.
     https://scanpy.readthedocs.io/en/stable/generated/scanpy.tl.leiden.html
@@ -101,11 +101,11 @@ def leiden_strategy(data: pd.DataFrame, **kwargs) -> pd.Series:
     resolution = float(kwargs.get("resolution", 1.0))
 
     adata = sc.AnnData(data)
-    sc.pp.neighbors(adata, use_rep='X', random_state=SEED)
+    sc.pp.neighbors(adata, use_rep='X', random_state=seed)
     sc.tl.leiden(
         adata,
         resolution=resolution,
-        random_state=SEED,
+        random_state=seed,
         # Using the igraph implementation and a fixed number of iterations can be significantly faster,
         # especially for larger datasets.
         # `directed` must be `False` to work with igraph’s implementation
