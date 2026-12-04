@@ -21,6 +21,7 @@ from pathlib import Path
 from typing import get_args
 
 from src.clustering.registry import AVAILABLE_ALGORITHMS
+from src.constants import SEED
 from src.logging_config import configure_logging
 from src.runner import run_experiment
 from src.tuning.types import ObjectiveMetric
@@ -47,6 +48,8 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
                         help="Tuning result of this algorithm + normalization + PCA option (JSON)")
     parser.add_argument("--tuning-metric", choices=get_args(ObjectiveMetric), default=None,
                         help="Metric --params was tuned on (recorded in the result)")
+    parser.add_argument("--seed", type=int, default=SEED,
+                        help=f"Seed of the stochastic algorithms (default {SEED}); the deterministic ones ignore it")
     parser.add_argument("--out", type=Path, required=True,
                         help="Where to save the run's metrics (JSON)")
     parser.add_argument("--out-labels", type=Path, required=True,
@@ -69,6 +72,7 @@ def main(argv: list[str] | None = None) -> None:
         norm_method=args.norm_method,
         with_pca=args.pca,
         tuning_metric=args.tuning_metric,
+        seed=args.seed,
     )
 
 

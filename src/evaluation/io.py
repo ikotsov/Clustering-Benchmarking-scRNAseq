@@ -195,6 +195,62 @@ def aggregate_run_labels(
                 len(tables), labels_path)
 
 
+def aggregate_stability(
+    dataset: str,
+    run_result_paths: Iterable[PathLike],
+    run_labels_paths: Iterable[PathLike],
+    seeds: Iterable[int],
+    results_path: PathLike,
+    labels_path: PathLike,
+) -> None:
+    """
+    Collect the seed reruns of a dataset's stochastic algorithms (run result JSON, predicted labels CSV
+    and seed of each rerun, all in the same order) into two tables laid out like the results and labels
+    tables plus a seed column: its stability results table (TSV), with one row per rerun:
+        dataset  algorithm  normalization  pca  params  seed  n_cells  n_features  ari  nmi  ...  clustering_wall_time_s  ...
+    and its stability labels table (TSV), with one row per cell and rerun:
+        cell_id  algorithm  normalization  pca  params  seed  cluster
+
+    Only the per-seed values are stored; summaries across seeds (e.g. mean ± SD of a metric, number of
+    clusters, agreement between seeds) are computed from these tables when analysing the results.
+    Rows keep the order of the given reruns, and both tables are rewritten from scratch.
+    """
+    run_result_paths = list(run_result_paths)
+    run_labels_paths = list(run_labels_paths)
+    seeds = list(seeds)
+    for name, values in (("label files", run_labels_paths), ("seeds", seeds)):
+        if len(values) != len(run_result_paths):
+            raise ValueError(
+                f"Got {len(values)} {name} for {len(run_result_paths)} runs; expected one per run")
+
+    result_rows, label_tables = [], []
+    for run_result_path, run_labels_path, seed in zip(run_result_paths, run_labels_paths, seeds):
+        with open(run_result_path, "r") as f:
+            run = json.load(f)
+        columns = {**_run_columns(run), "seed": seed}
+        result_rows.append({
+            "dataset": dataset,
+            **columns,
+            "n_cells": run["n_cells"],
+            "n_features": run["n_features"],
+            **run["metrics"],
+            **{f"clustering_{name}": value for name, value in run["clustering_resources"].items()},
+        })
+        labels = pd.read_csv(run_labels_path, index_col=0).iloc[:, 0]
+        label_tables.append(pd.DataFrame({
+            "cell_id": labels.index,
+            **columns,
+            "cluster": labels.to_numpy(),
+        }))
+
+    for table, path in ((pd.DataFrame(result_rows), results_path),
+                        (pd.concat(label_tables, ignore_index=True), labels_path)):
+        Path(path).parent.mkdir(parents=True, exist_ok=True)
+        table.to_csv(path, sep="\t", index=False)
+
+    logger.info("Collected %s seed runs into %s and %s", len(result_rows), results_path, labels_path)
+
+
 def _run_columns(run: dict) -> dict[str, str]:
     """The columns identifying a run (see save_run_result) in the results and labels tables."""
     return {

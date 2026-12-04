@@ -27,6 +27,12 @@ RUN_NULL = DATASET_DIR + \
 RUN_BIOLOGICAL = DATASET_DIR + \
     "/outputs/runs/{norm_method}/{pca}/{params}/{algorithm}_biological.json"
 REFERENCE_SETS = DATASET_DIR + "/outputs/reference_sets.json"
+STABILITY_RUN_RESULT = DATASET_DIR + \
+    "/outputs/stability/{norm_method}/{pca}/{algorithm}/seed_{seed}.json"
+STABILITY_RUN_LABELS = DATASET_DIR + \
+    "/outputs/stability/{norm_method}/{pca}/{algorithm}/seed_{seed}_labels.csv"
+STABILITY_RESULTS = DATASET_DIR + "/outputs/stability_results.tsv"
+STABILITY_LABELS_TABLE = DATASET_DIR + "/outputs/stability_labels.tsv"
 CLUSTERING_PARAMS = DATASET_DIR + "/outputs/clustering_params.json"
 RESULTS = DATASET_DIR + "/outputs/results.tsv"
 RUN_LABELS_TABLE = DATASET_DIR + "/outputs/labels.tsv"
