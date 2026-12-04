@@ -36,3 +36,24 @@ biological_evaluation:
   n_samples: 100
   # Clusters with fewer marker genes are scored but not tested against random sets
   min_marker_genes: 10
+
+stability:
+  # Rerun the stochastic algorithms with several seeds, to measure how much their results depend on the seed.
+  # When false, `snakemake stability_all` still runs this part on its own.
+  activate: false
+  # Independent of the benchmark's datasets above.
+  datasets:
+    - E-MTAB-3321
+    - E-MTAB-2805
+    - GSE36552
+    - GSE45719
+    - GSE60781
+    - GSE118767_10x_5cl
+    - GSE118767_10x_3cl
+    - GSE118767_celseq2_5cl
+    - GSE118767_celseq2_3cl
+    - GSE118767_dropseq_3cl
+    - zheng_pbmc_bead_enriched
+  # Representation(s) to rerun on.
+  norm_methods: [log_cpm]
+  pca_options: [pca]
